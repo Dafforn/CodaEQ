@@ -1,4 +1,4 @@
-# CodaEQ — Coda 均衡器插件 v0.1.2（实验版）
+# CodaEQ — Coda 均衡器插件 v0.1.3（实验版）
 
 给 Coda（0.1.7，`wow.caicai.coda`）加一个用户均衡器：10 段 EQ + 音效预设 +
 混响/延迟场景 + 左右平衡。单个 `CodaEQ.dylib`，导入 LiveContainer 的
@@ -84,7 +84,7 @@ AutoMix EQ -> 10 段 EQ -> 混响 -> 延迟 -> mainMixerNode
 - macOS + Xcode：`make`（产物 `build/CodaEQ.dylib`）。
 - 无 Apple SDK 的 Linux 交叉编译：`./build-linux.sh`
   （用 `CodaEQStub.h` 最小声明 + 空 .tbd 桩，符号动态解析）。
-  v0.1.2 交付的 dylib 就是这样编的，arm64、iOS 16.2+、97 KB，
+  v0.1.3 交付的 dylib 就是这样编的，arm64、iOS 16.2+、97 KB，
   已在真机验证可加载、有效果。注意 stub 声明必须和真实 SDK 一致：
   宏（如 `dispatch_get_main_queue`）和非标准 getter（如 `UISwitch.isOn`）
   写错都会在真机上以 dlopen 失败 / unrecognized selector 暴露。
@@ -92,6 +92,10 @@ AutoMix EQ -> 10 段 EQ -> 混响 -> 延迟 -> mainMixerNode
 
 ## 版本记录
 
+- v0.1.3（2026-12-14）：修正式 SDK 编译失败。`NSMapTable` 没有
+  `allKeys` 方法（stub 声明写错），改用 `keyEnumerator` + `count`；
+  同时去掉已过期的 `UIApplication.windows` 兜底，消除编译警告。
+  功能与 v0.1.2 相同。
 - v0.1.2（2026-12-14）：修点开关闪退。`UISwitch` 状态的真实 getter
   是 `isOn` 不是 `on`，stub 声明写错导致
   `-[UISwitch on]: unrecognized selector`。已修正，并核对同类属性

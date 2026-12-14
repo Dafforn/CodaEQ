@@ -1,6 +1,6 @@
 //
-//  CodaEQ.m  —  Coda 均衡器插件 v0.1.2 (实验版)
-//  CodaVer|EQ|0.1.2
+//  CodaEQ.m  —  Coda 均衡器插件 v0.1.3 (实验版)
+//  CodaVer|EQ|0.1.3
 //
 //  形态：单个 arm64 dylib，导入 LiveContainer 的 Coda 专属模块文件夹，
 //  由 TweakLoader 在 Coda 进程内加载（与 CodaTweak / 歌词增强同类）。
@@ -38,7 +38,7 @@ void *memset(void *, int, size_t);
 #include <string.h>
 #endif
 
-static NSString *const CodaEQVersionMark = @"CodaVer|EQ|0.1.2";
+static NSString *const CodaEQVersionMark = @"CodaVer|EQ|0.1.3";
 static const NSInteger CodaEQButtonTag = 0x45513031; // 'EQ01'
 #define BAND_COUNT 10
 
@@ -253,7 +253,7 @@ static void CodaEQApplyToChain(AVAudioEngine *engine, NSMutableDictionary *chain
 
 static void CodaEQApplyToAllChains(void) {
     if (!gChains) return;
-    NSArray *engines = [gChains allKeys];
+    NSArray *engines = [[gChains keyEnumerator] allObjects];
     for (NSUInteger i = 0; i < [engines count]; i++) {
         AVAudioEngine *engine = [engines objectAtIndex:i];
         NSMutableDictionary *chain = [gChains objectForKey:engine];
@@ -283,7 +283,7 @@ static NSMutableDictionary *CodaEQChainForEngine(AVAudioEngine *engine) {
     if (delay.engine != engine) [engine attachNode:delay];
     CodaEQApplyToChain(engine, chain);
     NSLog(@"[CodaEQ] 已为一个播放引擎插入 EQ 链 (engines=%lu)",
-          (unsigned long)[[gChains allKeys] count]);
+          (unsigned long)[gChains count]);
     return chain;
 }
 
@@ -749,12 +749,13 @@ static UIWindow *CodaEQKeyWindow(void) {
             if ([window isKeyWindow]) return window;
         }
     }
-    NSArray *windows = [app windows];
-    for (NSUInteger i = 0; i < [windows count]; i++) {
-        UIWindow *window = [windows objectAtIndex:i];
-        if ([window isKeyWindow]) return window;
+    for (NSUInteger i = 0; i < [scenes count]; i++) {
+        id scene = [scenes objectAtIndex:i];
+        if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+        UIWindow *window = [[(UIWindowScene *)scene windows] firstObject];
+        if (window) return window;
     }
-    return [windows firstObject];
+    return nil;
 }
 
 @implementation CodaEQController

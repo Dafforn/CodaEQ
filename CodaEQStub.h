@@ -116,13 +116,15 @@ __attribute__((objc_root_class))
 @end
 @interface NSEnumerator : NSObject
 - (id)nextObject;
+- (NSArray *)allObjects;
 @end
 
 @interface NSMapTable : NSObject
 + (id)weakToStrongObjectsMapTable;
 - (void)setObject:(id)anObject forKey:(id)aKey;
 - (id)objectForKey:(id)aKey;
-- (NSArray *)allKeys;
+- (NSEnumerator *)keyEnumerator; // NSMapTable has no allKeys (v0.1.2 formal-SDK build error)
+@property (readonly) NSUInteger count;
 @end
 
 @interface NSNotification : NSObject
